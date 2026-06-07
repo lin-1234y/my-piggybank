@@ -1,8 +1,9 @@
-const CACHE_NAME = "personal-income-expense-v1";
+const CACHE_NAME = "personal-income-expense-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./gold-coins-bg.png",
   "./icon-512.png",
   "./apple-touch-icon.png"
 ];

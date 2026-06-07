@@ -5,23 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#eef8ee">
+  <meta name="theme-color" content="#06150f">
   <title>个人收支记录</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     :root {
-      --bg: #eef8ee;
-      --panel: #fbfff9;
-      --panel-strong: #ffffff;
-      --ink: #123427;
-      --muted: #60796d;
-      --line: #cfe0d1;
-      --green: #0b8a5b;
-      --red: #d74b43;
-      --blue: #1e6b4b;
-      --gold: #a97912;
-      --shadow: 0 14px 36px rgba(22, 73, 48, 0.12);
+      --bg: #06150f;
+      --panel: rgba(247, 255, 246, 0.58);
+      --panel-strong: rgba(255, 255, 255, 0.72);
+      --ink: #10291f;
+      --muted: #547164;
+      --line: #bbdac3;
+      --green: #00a86b;
+      --red: #e34855;
+      --blue: #15b8c8;
+      --gold: #c7ff45;
+      --shadow: 0 18px 44px rgba(0, 20, 12, 0.24);
       --radius: 8px;
       --tab-h: 78px;
       --top-safe: env(safe-area-inset-top, 0px);
@@ -41,8 +41,8 @@
       margin: 0;
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 12% 10%, rgba(143, 210, 159, 0.28), transparent 28%),
-        repeating-linear-gradient(135deg, rgba(38, 130, 79, 0.055) 0 1px, transparent 1px 34px),
+        radial-gradient(circle at 12% 10%, rgba(38, 255, 152, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.12), transparent 28%),
         var(--bg);
       color: var(--ink);
     }
@@ -73,10 +73,11 @@
       margin: 0 auto;
       position: relative;
       background:
-        radial-gradient(circle at top right, rgba(44, 145, 86, 0.12), transparent 34%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%232f8d55' stroke-opacity='0.16' stroke-width='2'%3E%3Crect x='14' y='24' width='92' height='48' rx='8'/%3E%3Ccircle cx='60' cy='48' r='15'/%3E%3Cpath d='M24 36c10 0 14-4 14-10M24 60c10 0 14 4 14 10M96 36c-10 0-14-4-14-10M96 60c-10 0-14 4-14 10'/%3E%3Crect x='78' y='106' width='92' height='48' rx='8' transform='rotate(-10 124 130)'/%3E%3Ccircle cx='124' cy='130' r='15' transform='rotate(-10 124 130)'/%3E%3C/g%3E%3Cg fill='%232f8d55' fill-opacity='0.18' font-family='Arial,sans-serif' font-weight='800'%3E%3Ctext x='50' y='59' font-size='32'%3E%24%3C/text%3E%3Ctext x='114' y='141' font-size='32' transform='rotate(-10 124 130)'%3E%24%3C/text%3E%3Ctext x='126' y='42' font-size='28' fill-opacity='0.12'%3E%24%3C/text%3E%3Ctext x='18' y='132' font-size='24' fill-opacity='0.12'%3E%24%3C/text%3E%3C/g%3E%3C/svg%3E"),
+        url("gold-coins-bg.png"),
         var(--bg);
-      background-size: auto, 160px 160px, auto;
+      background-size: min(480px, 100vw) min(480px, 100vw), auto;
+      background-position: top center, center;
+      background-attachment: scroll;
       overflow-x: hidden;
     }
 
@@ -96,7 +97,7 @@
 
     .eyebrow {
       margin: 0 0 4px;
-      color: var(--muted);
+      color: #c9ffdb;
       font-size: 12px;
       line-height: 1.2;
     }
@@ -112,6 +113,8 @@
       font-size: 28px;
       line-height: 1.08;
       letter-spacing: 0;
+      color: #f8fff7;
+      text-shadow: 0 2px 18px rgba(0, 255, 168, 0.34);
     }
 
     h2 {
@@ -130,9 +133,9 @@
       min-height: 38px;
       padding: 8px 10px;
       border-radius: 999px;
-      background: rgba(251, 255, 249, 0.76);
-      border: 1px solid rgba(207, 224, 209, 0.92);
-      color: var(--muted);
+      background: rgba(251, 255, 249, 0.54);
+      border: 1px solid rgba(214, 244, 212, 0.72);
+      color: #183a2b;
       font-size: 12px;
       white-space: nowrap;
     }
@@ -157,11 +160,12 @@
     }
 
     .card {
-      background: rgba(251, 255, 249, 0.92);
-      border: 1px solid rgba(207, 224, 209, 0.9);
+      background: rgba(251, 255, 249, 0.58);
+      border: 1px solid rgba(219, 250, 215, 0.68);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 14px;
+      backdrop-filter: blur(3px);
     }
 
     .summary-card {
@@ -298,7 +302,7 @@
       padding: 10px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: rgba(255, 255, 255, 0.76);
       color: var(--ink);
       display: grid;
       gap: 6px;
@@ -307,7 +311,7 @@
 
     .category-summary-btn.active {
       border-color: rgba(36, 107, 254, 0.45);
-      background: #ecf2ff;
+      background: rgba(236, 242, 255, 0.72);
     }
 
     .category-summary-top {
@@ -406,7 +410,7 @@
       color: var(--muted);
       text-align: center;
       line-height: 1.5;
-      background: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.42);
     }
 
     .form {
@@ -432,7 +436,7 @@
       min-height: 50px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.78);
       color: var(--ink);
       padding: 12px;
       outline: none;
@@ -457,7 +461,7 @@
       gap: 8px;
       padding: 4px;
       border-radius: 10px;
-      background: #e2efdf;
+      background: rgba(226, 239, 223, 0.5);
     }
 
     .segmented button {
@@ -469,7 +473,7 @@
     }
 
     .segmented button.active {
-      background: #fff;
+      background: rgba(255, 255, 255, 0.78);
       color: var(--ink);
       box-shadow: 0 4px 14px rgba(26, 20, 12, 0.12);
     }
@@ -490,7 +494,7 @@
       min-width: 0;
       padding: 12px;
       border-radius: 8px;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--line);
     }
 
@@ -610,7 +614,7 @@
       padding: 6px 2px;
       border-radius: 8px;
       border: 1px solid #dcebdd;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.72);
       color: var(--ink);
       display: grid;
       align-content: center;
@@ -645,7 +649,8 @@
       padding: 12px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(3px);
     }
 
     .setting-row p {
@@ -659,7 +664,7 @@
       min-height: 54px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: rgba(255, 255, 255, 0.78);
       color: var(--ink);
       padding: 10px 12px;
       display: flex;
@@ -699,7 +704,7 @@
       padding: 10px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.64);
     }
 
     .category-group-head {
@@ -736,7 +741,7 @@
       min-height: 44px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: rgba(255, 255, 255, 0.72);
       color: var(--ink);
       padding: 8px 10px;
       display: flex;
@@ -758,9 +763,9 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 2px;
       padding: 7px 8px calc(7px + var(--bottom-safe));
-      background: rgba(251, 255, 249, 0.94);
-      border-top: 1px solid rgba(207, 224, 209, 0.92);
-      backdrop-filter: blur(16px);
+      background: rgba(251, 255, 249, 0.66);
+      border-top: 1px solid rgba(207, 224, 209, 0.72);
+      backdrop-filter: blur(8px);
     }
 
     .tab-btn {
