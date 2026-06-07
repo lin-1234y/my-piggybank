@@ -1,0 +1,2570 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#eef8ee">
+  <title>个人收支记录</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #eef8ee;
+      --panel: #fbfff9;
+      --panel-strong: #ffffff;
+      --ink: #123427;
+      --muted: #60796d;
+      --line: #cfe0d1;
+      --green: #0b8a5b;
+      --red: #d74b43;
+      --blue: #1e6b4b;
+      --gold: #a97912;
+      --shadow: 0 14px 36px rgba(22, 73, 48, 0.12);
+      --radius: 8px;
+      --tab-h: 78px;
+      --top-safe: env(safe-area-inset-top, 0px);
+      --bottom-safe: env(safe-area-inset-bottom, 0px);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(143, 210, 159, 0.28), transparent 28%),
+        repeating-linear-gradient(135deg, rgba(38, 130, 79, 0.055) 0 1px, transparent 1px 34px),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(44, 145, 86, 0.12), transparent 34%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%232f8d55' stroke-opacity='0.16' stroke-width='2'%3E%3Crect x='14' y='24' width='92' height='48' rx='8'/%3E%3Ccircle cx='60' cy='48' r='15'/%3E%3Cpath d='M24 36c10 0 14-4 14-10M24 60c10 0 14 4 14 10M96 36c-10 0-14-4-14-10M96 60c-10 0-14 4-14 10'/%3E%3Crect x='78' y='106' width='92' height='48' rx='8' transform='rotate(-10 124 130)'/%3E%3Ccircle cx='124' cy='130' r='15' transform='rotate(-10 124 130)'/%3E%3C/g%3E%3Cg fill='%232f8d55' fill-opacity='0.18' font-family='Arial,sans-serif' font-weight='800'%3E%3Ctext x='50' y='59' font-size='32'%3E%24%3C/text%3E%3Ctext x='114' y='141' font-size='32' transform='rotate(-10 124 130)'%3E%24%3C/text%3E%3Ctext x='126' y='42' font-size='28' fill-opacity='0.12'%3E%24%3C/text%3E%3Ctext x='18' y='132' font-size='24' fill-opacity='0.12'%3E%24%3C/text%3E%3C/g%3E%3C/svg%3E"),
+        var(--bg);
+      background-size: auto, 160px 160px, auto;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: calc(14px + var(--top-safe)) 14px calc(var(--tab-h) + 22px + var(--bottom-safe));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .date-pill {
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(251, 255, 249, 0.76);
+      border: 1px solid rgba(207, 224, 209, 0.92);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .tab-page {
+      display: none;
+      animation: fade 0.18s ease-out;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: rgba(251, 255, 249, 0.92);
+      border: 1px solid rgba(207, 224, 209, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .summary-card {
+      background: linear-gradient(148deg, #123427 0%, #1f4f38 62%, #74862d 100%);
+      color: #fffdf8;
+      border-color: transparent;
+      overflow: hidden;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-label {
+      color: rgba(255, 253, 248, 0.75);
+      font-size: 12px;
+    }
+
+    .balance {
+      margin-top: 5px;
+      font-size: 36px;
+      line-height: 1.05;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-metric {
+      min-width: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mini-metric span {
+      display: block;
+      color: rgba(255, 253, 248, 0.72);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .mini-metric strong {
+      display: block;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .danger-btn,
+    .ghost-btn {
+      min-height: 48px;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .primary-btn {
+      background: var(--ink);
+      color: #fffdf8;
+    }
+
+    .secondary-btn {
+      background: #e3f4e8;
+      color: var(--blue);
+    }
+
+    .danger-btn {
+      background: #fff0ee;
+      color: var(--red);
+    }
+
+    .ghost-btn {
+      background: #e8f1e6;
+      color: var(--ink);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .link-btn {
+      min-height: 36px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--blue);
+      background: transparent;
+      font-weight: 700;
+    }
+
+    .records {
+      display: grid;
+      gap: 8px;
+    }
+
+    .record-groups {
+      display: grid;
+      gap: 12px;
+    }
+
+    .category-summary {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .category-summary-btn {
+      min-width: 0;
+      min-height: 68px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      display: grid;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .category-summary-btn.active {
+      border-color: rgba(36, 107, 254, 0.45);
+      background: #ecf2ff;
+    }
+
+    .category-summary-top {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .category-summary-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .record-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .record-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .record-group-title {
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .record-row {
+      width: 100%;
+      min-height: 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .record-title {
+      min-width: 0;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .record-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .record-amount {
+      max-width: 146px;
+      font-weight: 900;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .income {
+      color: var(--green);
+    }
+
+    .expense {
+      color: var(--red);
+    }
+
+    .empty {
+      padding: 18px 14px;
+      border: 1px dashed #cabfaf;
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px;
+      outline: none;
+      overflow-wrap: anywhere;
+    }
+
+    .textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(36, 107, 254, 0.14);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #e2efdf;
+    }
+
+    .segmented button {
+      min-height: 44px;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 800;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(26, 20, 12, 0.12);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .stat-tile {
+      min-width: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .stat-tile span {
+      color: var(--muted);
+      font-size: 12px;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .stat-tile strong {
+      font-size: 18px;
+      overflow-wrap: anywhere;
+      display: block;
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .bar-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #dcebdd;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--blue);
+      transition: width 0.2s ease;
+    }
+
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .donut {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold) 0deg, var(--gold) 0deg, var(--blue) 0deg 360deg);
+      position: relative;
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      background: var(--panel);
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .calendar {
+      display: grid;
+      gap: 7px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .weekday,
+    .day-cell {
+      min-width: 0;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .day-cell {
+      min-height: 42px;
+      padding: 6px 2px;
+      border-radius: 8px;
+      border: 1px solid #dcebdd;
+      background: #fff;
+      color: var(--ink);
+      display: grid;
+      align-content: center;
+      gap: 2px;
+    }
+
+    .day-cell.has-data {
+      border-color: rgba(11, 138, 91, 0.28);
+      background: #f1fbf0;
+    }
+
+    .day-cell.today {
+      border-color: var(--blue);
+    }
+
+    .day-amount {
+      color: var(--red);
+      font-size: 9px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .settings-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .setting-row {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .setting-row p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .category-picker-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .category-display {
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .category-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-grid;
+      place-items: center;
+      background: #e8f1e6;
+      flex: 0 0 auto;
+    }
+
+    .category-tree {
+      display: grid;
+      gap: 10px;
+    }
+
+    .category-group {
+      display: grid;
+      gap: 7px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .category-group-head {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .category-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn {
+      min-width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #e8f1e6;
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .category-children {
+      display: grid;
+      gap: 7px;
+      padding-left: 16px;
+    }
+
+    .category-option {
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .bottom-tabs {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 7px 8px calc(7px + var(--bottom-safe));
+      background: rgba(251, 255, 249, 0.94);
+      border-top: 1px solid rgba(207, 224, 209, 0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .tab-btn {
+      min-width: 0;
+      min-height: 58px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .tab-btn .icon {
+      font-size: 19px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .tab-btn.active {
+      background: #e3f4e8;
+      color: var(--blue);
+    }
+
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      background: rgba(14, 18, 16, 0.42);
+    }
+
+    .sheet.open {
+      display: block;
+    }
+
+    .sheet-panel {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      border-radius: 14px 14px 0 0;
+      background: var(--bg);
+      overflow: hidden;
+      box-shadow: 0 -22px 42px rgba(0, 0, 0, 0.22);
+    }
+
+    .sheet-head {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #e2efdf;
+      color: var(--ink);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      padding: 14px 14px calc(18px + var(--bottom-safe));
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + 18px + var(--bottom-safe));
+      transform: translateX(-50%) translateY(20px);
+      width: min(calc(100% - 28px), 452px);
+      z-index: 80;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #17201c;
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .mt {
+      margin-top: 10px;
+    }
+
+    @media (max-width: 360px) {
+      .screen {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .balance {
+        font-size: 31px;
+      }
+
+      .donut-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .donut {
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="screen">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow" data-i18n="appKicker">iPhone 本地工具</p>
+          <h1 data-i18n="appTitle">个人收支记录</h1>
+        </div>
+        <div class="date-pill" id="todayLabel"></div>
+      </div>
+
+      <section class="tab-page active" data-page="overview">
+        <div class="stack">
+          <article class="card summary-card">
+            <div class="summary-top">
+              <div>
+                <p class="summary-label" data-i18n="monthBalance">本月结余</p>
+                <div class="balance" id="monthBalance">¥0.00</div>
+              </div>
+              <div class="summary-label" id="monthLabel"></div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-metric">
+                <span data-i18n="income">收入</span>
+                <strong id="monthIncome">¥0.00</strong>
+              </div>
+              <div class="mini-metric">
+                <span data-i18n="expense">支出</span>
+                <strong id="monthExpense">¥0.00</strong>
+              </div>
+              <div class="mini-metric">
+                <span data-i18n="cashExpense">现金支出</span>
+                <strong id="monthCash">¥0.00</strong>
+              </div>
+              <div class="mini-metric">
+                <span data-i18n="bankExpense">银行卡支出</span>
+                <strong id="monthBank">¥0.00</strong>
+              </div>
+            </div>
+          </article>
+
+          <div class="quick-actions">
+            <button class="primary-btn" id="quickExpenseBtn" type="button" data-i18n="quickExpense">记支出</button>
+            <button class="secondary-btn" id="quickIncomeBtn" type="button" data-i18n="quickIncome">记收入</button>
+          </div>
+
+          <section>
+            <div class="section-head">
+              <h2 data-i18n="recentRecords">最近记录</h2>
+              <button class="link-btn" type="button" data-go="details" data-i18n="viewAll">查看全部</button>
+            </div>
+            <div class="records" id="recentRecords"></div>
+          </section>
+
+          <section class="card calendar">
+            <div class="section-head">
+              <h2 data-i18n="monthCalendar">本月日历</h2>
+              <span class="muted" id="calendarMonthLabel"></span>
+            </div>
+            <div class="calendar-grid" id="calendarWeekdays"></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-page" data-page="entry">
+        <form class="card form" id="entryForm">
+          <div class="field">
+            <span class="label" data-i18n="recordType">类型</span>
+            <div class="segmented" id="typeSegment">
+              <button type="button" data-type="expense" class="active" data-i18n="expense">支出</button>
+              <button type="button" data-type="income" data-i18n="income">收入</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="amountInput" data-i18n="amount">金额</label>
+            <input class="input" id="amountInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
+          </div>
+
+          <div class="field">
+            <span class="label" data-i18n="category">分类</span>
+            <button class="category-picker-btn" id="categoryPickerBtn" type="button">
+              <span class="category-display" id="categoryPickerText"></span>
+              <span aria-hidden="true">›</span>
+            </button>
+            <input id="categoryInput" type="hidden">
+          </div>
+
+          <div class="field" id="paymentField">
+            <span class="label" data-i18n="paymentMethod">支付方式</span>
+            <div class="segmented" id="paymentSegment">
+              <button type="button" data-method="cash" class="active" data-i18n="cash">现金</button>
+              <button type="button" data-method="bank" data-i18n="bank">银行卡</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="dateInput" data-i18n="date">日期</label>
+            <input class="input" id="dateInput" type="date" required>
+          </div>
+
+          <div class="field">
+            <label class="label" for="noteInput" data-i18n="note">备注</label>
+            <textarea class="textarea" id="noteInput" rows="3"></textarea>
+          </div>
+
+          <button class="primary-btn" type="submit" data-i18n="saveRecord">保存记录</button>
+          <button class="ghost-btn" type="button" id="resetFormBtn" data-i18n="clearForm">清空表单</button>
+        </form>
+      </section>
+
+      <section class="tab-page" data-page="details">
+        <div class="stack">
+          <section class="card form">
+            <div class="filter-grid">
+              <div class="field">
+                <label class="label" for="typeFilter" data-i18n="recordType">类型</label>
+                <select class="select" id="typeFilter"></select>
+              </div>
+              <div class="field">
+                <label class="label" for="paymentFilter" data-i18n="paymentMethod">支付方式</label>
+                <select class="select" id="paymentFilter"></select>
+              </div>
+              <div class="field">
+                <label class="label" for="categoryFilter" data-i18n="category">分类</label>
+                <select class="select" id="categoryFilter"></select>
+              </div>
+              <div class="field">
+                <label class="label" for="fromFilter" data-i18n="fromDate">开始日期</label>
+                <input class="input" id="fromFilter" type="date">
+              </div>
+              <div class="field">
+                <label class="label" for="toFilter" data-i18n="toDate">结束日期</label>
+                <input class="input" id="toFilter" type="date">
+              </div>
+            </div>
+            <button class="ghost-btn" type="button" id="clearFiltersBtn" data-i18n="clearFilters">清除筛选</button>
+          </section>
+          <div class="section-head">
+            <h2 data-i18n="allRecords">明细记录</h2>
+            <span class="muted" id="recordCount"></span>
+          </div>
+          <div class="category-summary" id="detailCategorySummary"></div>
+        </div>
+      </section>
+
+      <section class="tab-page" data-page="stats">
+        <div class="stack">
+          <section class="card">
+            <div class="section-head">
+              <h2 data-i18n="monthStats">本月统计</h2>
+              <span class="muted" id="statsMonthLabel"></span>
+            </div>
+            <div class="stats-grid mt">
+              <div class="stat-tile">
+                <span data-i18n="income">收入</span>
+                <strong class="income" id="statsIncome">¥0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <span data-i18n="expense">支出</span>
+                <strong class="expense" id="statsExpense">¥0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <span data-i18n="cashExpense">现金支出</span>
+                <strong id="statsCash">¥0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <span data-i18n="bankExpense">银行卡支出</span>
+                <strong id="statsBank">¥0.00</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 data-i18n="paymentShare">支付方式占比</h2>
+            <div class="donut-wrap mt">
+              <div class="donut" id="paymentDonut"></div>
+              <div class="legend">
+                <div class="legend-row">
+                  <span><i class="dot" style="background: var(--gold)"></i><span data-i18n="cash">现金</span></span>
+                  <strong id="cashShare">0%</strong>
+                </div>
+                <div class="legend-row">
+                  <span><i class="dot" style="background: var(--blue)"></i><span data-i18n="bank">银行卡</span></span>
+                  <strong id="bankShare">0%</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 data-i18n="categoryRanking">支出分类排行</h2>
+            <div class="bar-list mt" id="categoryBars"></div>
+          </section>
+
+          <section class="card">
+            <h2 data-i18n="incomeCategoryRanking">收入分类排行</h2>
+            <div class="bar-list mt" id="incomeCategoryBars"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-page" data-page="settings">
+        <div class="settings-list">
+          <section class="setting-row">
+            <h2 data-i18n="language">语言</h2>
+            <p data-i18n="languageHint">切换后立即更新界面文字，记录内容保持不变。</p>
+            <div class="segmented" id="languageSegment">
+              <button type="button" data-lang="zh" class="active">中文</button>
+              <button type="button" data-lang="en">English</button>
+            </div>
+          </section>
+
+          <section class="setting-row">
+            <h2 data-i18n="currency">货币</h2>
+            <p data-i18n="currencyHint">只改变金额显示符号，不改变已保存的数字。</p>
+            <select class="select" id="currencySelect" aria-label="Currency">
+              <option value="CNY">CNY · ¥</option>
+              <option value="USD">USD · $</option>
+              <option value="EUR">EUR · €</option>
+              <option value="GBP">GBP · £</option>
+              <option value="JPY">JPY · ¥</option>
+              <option value="CAD">CAD · $</option>
+            </select>
+          </section>
+
+          <section class="setting-row">
+            <h2 data-i18n="categoryManagement">分类管理</h2>
+            <p data-i18n="categoryManagementHint">编辑收入和支出分类树，分类最多两层。</p>
+            <button class="secondary-btn" type="button" id="manageCategoriesBtn" data-i18n="manageCategories">管理分类</button>
+          </section>
+
+          <section class="setting-row">
+            <h2 data-i18n="backup">备份</h2>
+            <p data-i18n="backupHint">JSON 用于完整备份，CSV 用于表格分析。</p>
+            <button class="primary-btn" type="button" id="exportJsonBtn" data-i18n="exportJson">导出 JSON</button>
+            <button class="secondary-btn" type="button" id="exportCsvBtn" data-i18n="exportCsv">导出 CSV</button>
+            <label class="ghost-btn" for="importJsonInput" data-i18n="importJson">导入 JSON</label>
+            <input class="hidden" id="importJsonInput" type="file" accept="application/json,.json">
+          </section>
+
+          <section class="setting-row">
+            <h2 data-i18n="dangerZone">危险操作</h2>
+            <p data-i18n="dangerHint">清空后无法从本机恢复，请先导出备份。</p>
+            <button class="danger-btn" type="button" id="clearDataBtn" data-i18n="clearAll">清空全部数据</button>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-tabs" aria-label="Main navigation">
+      <button class="tab-btn active" type="button" data-tab="overview"><span class="icon">⌂</span><span data-i18n="tabOverview">总览</span></button>
+      <button class="tab-btn" type="button" data-tab="entry"><span class="icon">＋</span><span data-i18n="tabEntry">记账</span></button>
+      <button class="tab-btn" type="button" data-tab="details"><span class="icon">≡</span><span data-i18n="tabDetails">明细</span></button>
+      <button class="tab-btn" type="button" data-tab="stats"><span class="icon">▥</span><span data-i18n="tabStats">统计</span></button>
+      <button class="tab-btn" type="button" data-tab="settings"><span class="icon">⚙</span><span data-i18n="tabSettings">设置</span></button>
+    </nav>
+
+    <div class="sheet" id="recordSheet" aria-hidden="true">
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-head">
+          <h2 id="sheetTitle">记录详情</h2>
+          <button class="close-btn" type="button" id="closeSheetBtn" aria-label="Close">×</button>
+        </div>
+        <div class="sheet-body" id="sheetBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      const RECORDS_KEY = "personal-income-expense-records-v1";
+      const SETTINGS_KEY = "personal-income-expense-settings-v1";
+      const RECENT_RECORD_LIMIT = 5;
+
+      const i18n = {
+        zh: {
+          appKicker: "iPhone 本地工具",
+          appTitle: "个人收支记录",
+          monthBalance: "本月结余",
+          income: "收入",
+          expense: "支出",
+          cashExpense: "现金支出",
+          bankExpense: "银行卡支出",
+          quickExpense: "记支出",
+          quickIncome: "记收入",
+          recentRecords: "最近 5 条记录",
+          viewAll: "查看全部",
+          monthCalendar: "本月日历",
+          recordType: "类型",
+          amount: "金额",
+          category: "分类",
+          paymentMethod: "支付方式",
+          cash: "现金",
+          bank: "银行卡",
+          date: "日期",
+          note: "备注",
+          saveRecord: "保存记录",
+          updateRecord: "更新记录",
+          clearForm: "清空表单",
+          fromDate: "开始日期",
+          toDate: "结束日期",
+          clearFilters: "清除筛选",
+          allRecords: "明细记录",
+          categorySummary: "分类汇总",
+          monthStats: "本月统计",
+          paymentShare: "支付方式占比",
+          categoryRanking: "支出分类排行",
+          incomeCategoryRanking: "收入分类排行",
+          language: "语言",
+          languageHint: "切换后立即更新界面文字，记录内容保持不变。",
+          currency: "货币",
+          currencyHint: "只改变金额显示符号，不改变已保存的数字。",
+          categoryManagement: "分类管理",
+          categoryManagementHint: "编辑收入和支出分类树，分类最多两层。",
+          manageCategories: "管理分类",
+          categoryDetail: "分类详情",
+          subcategorySummary: "子分类汇总",
+          chooseCategory: "选择分类",
+          customCategory: "自定义分类",
+          addCategory: "新增分类",
+          addChildCategory: "新增子分类",
+          editCategory: "编辑分类",
+          parentCategory: "父分类",
+          categoryName: "分类名称",
+          categoryNameZh: "中文名称",
+          categoryNameEn: "英文名称",
+          categoryIcon: "图标",
+          saveCategory: "保存分类",
+          categorySaved: "分类已保存",
+          categoryDeleted: "分类已删除",
+          confirmDeleteCategory: "确定删除这个分类吗？历史记录不会被删除。",
+          invalidCategory: "请输入分类名称",
+          backup: "备份",
+          backupHint: "JSON 用于完整备份，CSV 用于表格分析。",
+          exportJson: "导出 JSON",
+          exportCsv: "导出 CSV",
+          importJson: "导入 JSON",
+          dangerZone: "危险操作",
+          dangerHint: "清空后无法从本机恢复，请先导出备份。",
+          clearAll: "清空全部数据",
+          tabOverview: "总览",
+          tabEntry: "记账",
+          tabDetails: "明细",
+          tabStats: "统计",
+          tabSettings: "设置",
+          recordDetail: "记录详情",
+          all: "全部",
+          none: "无",
+          noRecords: "还没有记录，先记一笔。",
+          noMatch: "没有符合筛选的记录。",
+          saved: "已保存",
+          updated: "已更新",
+          deleted: "已删除",
+          imported: "导入完成",
+          exported: "已导出",
+          cleared: "已清空",
+          invalidAmount: "请输入大于 0 的金额",
+          invalidImport: "导入文件格式不正确",
+          confirmDelete: "确定删除这条记录吗？",
+          confirmImport: "导入会替换当前数据，确定继续吗？",
+          confirmClear: "确定清空全部数据吗？请先确认已经备份。",
+          edit: "编辑",
+          delete: "删除",
+          recordsCount: "条",
+          defaultCategory: "日常",
+          expenseCats: ["餐饮", "交通", "购物", "住房", "医疗", "家庭", "娱乐", "其他"],
+          incomeCats: ["工资", "奖金", "投资", "退款", "其他"],
+          weekdays: ["日", "一", "二", "三", "四", "五", "六"]
+        },
+        en: {
+          appKicker: "iPhone local tool",
+          appTitle: "Income & Expense",
+          monthBalance: "Monthly balance",
+          income: "Income",
+          expense: "Expense",
+          cashExpense: "Cash expense",
+          bankExpense: "Card expense",
+          quickExpense: "Add expense",
+          quickIncome: "Add income",
+          recentRecords: "Latest 5 records",
+          viewAll: "View all",
+          monthCalendar: "Monthly calendar",
+          recordType: "Type",
+          amount: "Amount",
+          category: "Category",
+          paymentMethod: "Payment method",
+          cash: "Cash",
+          bank: "Bank card",
+          date: "Date",
+          note: "Note",
+          saveRecord: "Save record",
+          updateRecord: "Update record",
+          clearForm: "Clear form",
+          fromDate: "From",
+          toDate: "To",
+          clearFilters: "Clear filters",
+          allRecords: "Records",
+          categorySummary: "Category summary",
+          monthStats: "Monthly stats",
+          paymentShare: "Payment share",
+          categoryRanking: "Expense ranking",
+          incomeCategoryRanking: "Income ranking",
+          language: "Language",
+          languageHint: "The interface updates immediately. Saved records stay unchanged.",
+          currency: "Currency",
+          currencyHint: "Only changes amount symbols. Saved numbers stay unchanged.",
+          categoryManagement: "Category management",
+          categoryManagementHint: "Edit income and expense category trees. Two levels maximum.",
+          manageCategories: "Manage categories",
+          categoryDetail: "Category detail",
+          subcategorySummary: "Subcategory summary",
+          chooseCategory: "Choose category",
+          customCategory: "Custom category",
+          addCategory: "Add category",
+          addChildCategory: "Add subcategory",
+          editCategory: "Edit category",
+          parentCategory: "Parent category",
+          categoryName: "Category name",
+          categoryNameZh: "Chinese name",
+          categoryNameEn: "English name",
+          categoryIcon: "Icon",
+          saveCategory: "Save category",
+          categorySaved: "Category saved",
+          categoryDeleted: "Category deleted",
+          confirmDeleteCategory: "Delete this category? Historical records will stay unchanged.",
+          invalidCategory: "Enter a category name",
+          backup: "Backup",
+          backupHint: "Use JSON for full backup and CSV for spreadsheet analysis.",
+          exportJson: "Export JSON",
+          exportCsv: "Export CSV",
+          importJson: "Import JSON",
+          dangerZone: "Danger zone",
+          dangerHint: "Cleared data cannot be restored locally. Export a backup first.",
+          clearAll: "Clear all data",
+          tabOverview: "Overview",
+          tabEntry: "Entry",
+          tabDetails: "Details",
+          tabStats: "Stats",
+          tabSettings: "Settings",
+          recordDetail: "Record detail",
+          all: "All",
+          none: "None",
+          noRecords: "No records yet. Add one first.",
+          noMatch: "No records match these filters.",
+          saved: "Saved",
+          updated: "Updated",
+          deleted: "Deleted",
+          imported: "Import complete",
+          exported: "Exported",
+          cleared: "Cleared",
+          invalidAmount: "Enter an amount greater than 0",
+          invalidImport: "Invalid import file",
+          confirmDelete: "Delete this record?",
+          confirmImport: "Import will replace current data. Continue?",
+          confirmClear: "Clear all data? Make sure you have a backup.",
+          edit: "Edit",
+          delete: "Delete",
+          recordsCount: "records",
+          defaultCategory: "Daily",
+          expenseCats: ["Food", "Transport", "Shopping", "Housing", "Medical", "Family", "Fun", "Other"],
+          incomeCats: ["Salary", "Bonus", "Investment", "Refund", "Other"],
+          weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        }
+      };
+
+      let state = {
+        records: [],
+        settings: { language: "zh", currency: "CNY" },
+        activeTab: "overview",
+        entryType: "expense",
+        paymentMethod: "cash",
+        selectedCategory: null,
+        categoryManageType: "expense",
+        editingId: null,
+        filters: { type: "all", payment: "all", category: "all", from: "", to: "" }
+      };
+
+      const el = {
+        todayLabel: document.getElementById("todayLabel"),
+        monthLabel: document.getElementById("monthLabel"),
+        monthBalance: document.getElementById("monthBalance"),
+        monthIncome: document.getElementById("monthIncome"),
+        monthExpense: document.getElementById("monthExpense"),
+        monthCash: document.getElementById("monthCash"),
+        monthBank: document.getElementById("monthBank"),
+        recentRecords: document.getElementById("recentRecords"),
+        calendarWeekdays: document.getElementById("calendarWeekdays"),
+        calendarGrid: document.getElementById("calendarGrid"),
+        calendarMonthLabel: document.getElementById("calendarMonthLabel"),
+        entryForm: document.getElementById("entryForm"),
+        amountInput: document.getElementById("amountInput"),
+        categoryInput: document.getElementById("categoryInput"),
+        categoryPickerBtn: document.getElementById("categoryPickerBtn"),
+        categoryPickerText: document.getElementById("categoryPickerText"),
+        dateInput: document.getElementById("dateInput"),
+        noteInput: document.getElementById("noteInput"),
+        paymentField: document.getElementById("paymentField"),
+        typeFilter: document.getElementById("typeFilter"),
+        paymentFilter: document.getElementById("paymentFilter"),
+        categoryFilter: document.getElementById("categoryFilter"),
+        fromFilter: document.getElementById("fromFilter"),
+        toFilter: document.getElementById("toFilter"),
+        detailCategorySummary: document.getElementById("detailCategorySummary"),
+        recordCount: document.getElementById("recordCount"),
+        statsMonthLabel: document.getElementById("statsMonthLabel"),
+        statsIncome: document.getElementById("statsIncome"),
+        statsExpense: document.getElementById("statsExpense"),
+        statsCash: document.getElementById("statsCash"),
+        statsBank: document.getElementById("statsBank"),
+        paymentDonut: document.getElementById("paymentDonut"),
+        cashShare: document.getElementById("cashShare"),
+        bankShare: document.getElementById("bankShare"),
+        categoryBars: document.getElementById("categoryBars"),
+        incomeCategoryBars: document.getElementById("incomeCategoryBars"),
+        languageSegment: document.getElementById("languageSegment"),
+        currencySelect: document.getElementById("currencySelect"),
+        manageCategoriesBtn: document.getElementById("manageCategoriesBtn"),
+        recordSheet: document.getElementById("recordSheet"),
+        sheetBody: document.getElementById("sheetBody"),
+        toast: document.getElementById("toast")
+      };
+
+      function t(key) {
+        return i18n[state.settings.language][key] || i18n.zh[key] || key;
+      }
+
+      function todayISO() {
+        const date = new Date();
+        const offset = date.getTimezoneOffset();
+        return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+      }
+
+      function monthKey(dateString) {
+        return dateString.slice(0, 7);
+      }
+
+      function currentMonthKey() {
+        return todayISO().slice(0, 7);
+      }
+
+      function money(value) {
+        const lang = state.settings.language === "zh" ? "zh-CN" : "en-US";
+        return new Intl.NumberFormat(lang, {
+          style: "currency",
+          currency: state.settings.currency || "CNY",
+          minimumFractionDigits: state.settings.currency === "JPY" ? 0 : 2,
+          maximumFractionDigits: state.settings.currency === "JPY" ? 0 : 2
+        }).format(Number(value) || 0);
+      }
+
+      function formatDate(dateString) {
+        const lang = state.settings.language === "zh" ? "zh-CN" : "en-US";
+        return new Intl.DateTimeFormat(lang, { year: "numeric", month: "short", day: "numeric" }).format(new Date(dateString + "T00:00:00"));
+      }
+
+      function monthName(key) {
+        const lang = state.settings.language === "zh" ? "zh-CN" : "en-US";
+        return new Intl.DateTimeFormat(lang, { year: "numeric", month: "long" }).format(new Date(key + "-01T00:00:00"));
+      }
+
+      function makeId(prefix) {
+        if (crypto.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
+        return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function defaultCategories() {
+        return {
+          expense: [
+            { id: "exp-food", nameZh: "餐饮", nameEn: "Food", icon: "🍽", children: [
+              { id: "exp-food-meal", nameZh: "正餐", nameEn: "Meals", icon: "🍚" },
+              { id: "exp-food-coffee", nameZh: "咖啡饮品", nameEn: "Coffee & drinks", icon: "☕" },
+              { id: "exp-food-snack", nameZh: "零食", nameEn: "Snacks", icon: "🍪" }
+            ] },
+            { id: "exp-transport", nameZh: "交通", nameEn: "Transport", icon: "🚗", children: [
+              { id: "exp-transport-bus", nameZh: "公交地铁", nameEn: "Transit", icon: "🚇" },
+              { id: "exp-transport-taxi", nameZh: "打车", nameEn: "Taxi", icon: "🚕" },
+              { id: "exp-transport-fuel", nameZh: "油费停车", nameEn: "Fuel & parking", icon: "⛽" }
+            ] },
+            { id: "exp-shopping", nameZh: "购物", nameEn: "Shopping", icon: "🛒", children: [
+              { id: "exp-shopping-daily", nameZh: "日用品", nameEn: "Daily goods", icon: "🧻" },
+              { id: "exp-shopping-clothes", nameZh: "衣物", nameEn: "Clothing", icon: "👕" },
+              { id: "exp-shopping-digital", nameZh: "数码", nameEn: "Electronics", icon: "📱" }
+            ] },
+            { id: "exp-home", nameZh: "居住", nameEn: "Housing", icon: "🏠", children: [
+              { id: "exp-home-rent", nameZh: "房租房贷", nameEn: "Rent & mortgage", icon: "🏡" },
+              { id: "exp-home-utilities", nameZh: "水电燃气", nameEn: "Utilities", icon: "💡" },
+              { id: "exp-home-maintain", nameZh: "维修", nameEn: "Repairs", icon: "🔧" }
+            ] },
+            { id: "exp-medical", nameZh: "医疗", nameEn: "Medical", icon: "💊", children: [
+              { id: "exp-medical-drug", nameZh: "药品", nameEn: "Medicine", icon: "💊" },
+              { id: "exp-medical-clinic", nameZh: "看诊", nameEn: "Clinic", icon: "🏥" }
+            ] },
+            { id: "exp-family", nameZh: "家庭", nameEn: "Family", icon: "👨‍👩‍👧", children: [
+              { id: "exp-family-child", nameZh: "孩子", nameEn: "Children", icon: "🧒" },
+              { id: "exp-family-parent", nameZh: "父母", nameEn: "Parents", icon: "👪" },
+              { id: "exp-family-pet", nameZh: "宠物", nameEn: "Pets", icon: "🐾" }
+            ] },
+            { id: "exp-fun", nameZh: "娱乐", nameEn: "Fun", icon: "🎮", children: [
+              { id: "exp-fun-movie", nameZh: "电影", nameEn: "Movies", icon: "🎬" },
+              { id: "exp-fun-travel", nameZh: "旅行", nameEn: "Travel", icon: "🧳" },
+              { id: "exp-fun-game", nameZh: "游戏", nameEn: "Games", icon: "🎮" }
+            ] },
+            { id: "exp-other", nameZh: "其他", nameEn: "Other", icon: "📦", children: [] }
+          ],
+          income: [
+            { id: "inc-salary", nameZh: "工资", nameEn: "Salary", icon: "💼", children: [
+              { id: "inc-salary-base", nameZh: "固定工资", nameEn: "Base salary", icon: "💵" },
+              { id: "inc-salary-overtime", nameZh: "加班", nameEn: "Overtime", icon: "⏱" }
+            ] },
+            { id: "inc-bonus", nameZh: "奖金", nameEn: "Bonus", icon: "🎁", children: [
+              { id: "inc-bonus-year", nameZh: "年终奖", nameEn: "Annual bonus", icon: "🏆" },
+              { id: "inc-bonus-project", nameZh: "项目奖", nameEn: "Project bonus", icon: "🎯" }
+            ] },
+            { id: "inc-invest", nameZh: "投资", nameEn: "Investment", icon: "📈", children: [
+              { id: "inc-invest-dividend", nameZh: "分红", nameEn: "Dividends", icon: "💹" },
+              { id: "inc-invest-interest", nameZh: "利息", nameEn: "Interest", icon: "🏦" }
+            ] },
+            { id: "inc-refund", nameZh: "退款", nameEn: "Refund", icon: "↩️", children: [] },
+            { id: "inc-other", nameZh: "其他", nameEn: "Other", icon: "📦", children: [] }
+          ]
+        };
+      }
+
+      function normalizeCategoryNode(node, prefix) {
+        const id = String(node.id || makeId(prefix));
+        const defaultNode = findDefaultCategory(id);
+        const legacyName = String(node.name || node.nameZh || defaultNode?.nameZh || t("defaultCategory")).trim();
+        return {
+          id,
+          name: legacyName,
+          nameZh: String(node.nameZh || defaultNode?.nameZh || legacyName).trim(),
+          nameEn: String(node.nameEn || defaultNode?.nameEn || legacyName).trim(),
+          icon: String(node.icon || "📦").trim() || "📦",
+          children: Array.isArray(node.children) ? node.children.map(child => normalizeCategoryNode(child, `${id}-child`)) : []
+        };
+      }
+
+      function findDefaultCategory(id) {
+        const all = [];
+        Object.values(defaultCategories()).forEach(list => {
+          list.forEach(parent => {
+            all.push(parent);
+            (parent.children || []).forEach(child => all.push(child));
+          });
+        });
+        return all.find(item => item.id === id);
+      }
+
+      function findDefaultCategoryByName(type, name) {
+        const target = String(name || "").trim();
+        const all = [];
+        (defaultCategories()[type] || []).forEach(parent => {
+          all.push(parent);
+          (parent.children || []).forEach(child => all.push(child));
+        });
+        return all.find(item => item.nameZh === target || item.nameEn === target || item.name === target);
+      }
+
+      function categoryName(category) {
+        if (!category) return t("defaultCategory");
+        return state.settings.language === "en"
+          ? (category.nameEn || category.name || category.nameZh || t("defaultCategory"))
+          : (category.nameZh || category.name || category.nameEn || t("defaultCategory"));
+      }
+
+      function normalizeCategories(categories) {
+        const defaults = defaultCategories();
+        return {
+          expense: Array.isArray(categories?.expense) && categories.expense.length
+            ? categories.expense.map(item => normalizeCategoryNode(item, "exp"))
+            : defaults.expense,
+          income: Array.isArray(categories?.income) && categories.income.length
+            ? categories.income.map(item => normalizeCategoryNode(item, "inc"))
+            : defaults.income
+        };
+      }
+
+      function load() {
+        let rawRecords = [];
+        try {
+          rawRecords = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
+        } catch {
+          rawRecords = [];
+        }
+        try {
+          state.settings = normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
+        } catch {
+          state.settings = normalizeSettings({});
+        }
+        state.records = Array.isArray(rawRecords)
+          ? rawRecords.map(record => normalizeRecord(record)).filter(record => Number.isFinite(record.amount) && record.amount > 0)
+          : [];
+        el.dateInput.value = todayISO();
+      }
+
+      function normalizeSettings(settings) {
+        const supportedCurrencies = ["CNY", "USD", "EUR", "GBP", "JPY", "CAD"];
+        const language = settings.language === "en" ? "en" : "zh";
+        const currency = supportedCurrencies.includes(settings.currency) ? settings.currency : "CNY";
+        return { language, currency, categories: normalizeCategories(settings.categories) };
+      }
+
+      function saveRecords() {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(state.records));
+      }
+
+      function saveSettings() {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+      }
+
+      function getMonthRecords(key = currentMonthKey()) {
+        return state.records.filter(record => monthKey(record.date) === key);
+      }
+
+      function totals(records) {
+        return records.reduce((acc, record) => {
+          if (record.type === "income") acc.income += record.amount;
+          if (record.type === "expense") {
+            acc.expense += record.amount;
+            if (record.paymentMethod === "cash") acc.cash += record.amount;
+            if (record.paymentMethod === "bank") acc.bank += record.amount;
+          }
+          return acc;
+        }, { income: 0, expense: 0, cash: 0, bank: 0 });
+      }
+
+      function normalizeRecord(input) {
+        const now = new Date().toISOString();
+        const type = input.type === "income" ? "income" : "expense";
+        const legacyName = input.categoryName || input.category || t("defaultCategory");
+        const legacyDefault = findDefaultCategoryByName(type, legacyName);
+        const fallbackNameZh = String(input.categoryNameZh || legacyDefault?.nameZh || legacyName).trim();
+        const fallbackNameEn = String(input.categoryNameEn || legacyDefault?.nameEn || legacyName || fallbackNameZh).trim();
+        const fallbackName = state.settings.language === "en" ? fallbackNameEn : fallbackNameZh;
+        const fallbackIcon = String(input.categoryIcon || "📦").trim() || "📦";
+        return {
+          id: input.id || crypto.randomUUID(),
+          type,
+          amount: Number(input.amount),
+          category: fallbackName,
+          categoryId: input.categoryId || "",
+          categoryName: fallbackName,
+          categoryNameZh: fallbackNameZh,
+          categoryNameEn: fallbackNameEn,
+          categoryIcon: fallbackIcon,
+          categoryParentId: input.categoryParentId || "",
+          date: input.date || todayISO(),
+          note: String(input.note || "").trim(),
+          paymentMethod: type === "income" ? "none" : (input.paymentMethod === "bank" ? "bank" : "cash"),
+          createdAt: input.createdAt || now,
+          updatedAt: now
+        };
+      }
+
+      function sortedRecords(records) {
+        return [...records].sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return b.updatedAt.localeCompare(a.updatedAt);
+        });
+      }
+
+      function setTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll(".tab-page").forEach(page => page.classList.toggle("active", page.dataset.page === tab));
+        document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+        render();
+      }
+
+      function setEntryType(type) {
+        state.entryType = type;
+        document.querySelectorAll("#typeSegment button").forEach(btn => btn.classList.toggle("active", btn.dataset.type === type));
+        el.paymentField.classList.toggle("hidden", type === "income");
+        if (!state.selectedCategory || state.selectedCategory.type !== type) {
+          state.selectedCategory = firstCategorySnapshot(type);
+        }
+        renderCategoryPicker();
+      }
+
+      function setPayment(method) {
+        state.paymentMethod = method;
+        document.querySelectorAll("#paymentSegment button").forEach(btn => btn.classList.toggle("active", btn.dataset.method === method));
+      }
+
+      function resetForm(type = state.entryType) {
+        state.editingId = null;
+        setEntryType(type);
+        setPayment("cash");
+        el.amountInput.value = "";
+        state.selectedCategory = firstCategorySnapshot(type);
+        el.dateInput.value = todayISO();
+        el.noteInput.value = "";
+        document.querySelector("#entryForm .primary-btn").dataset.i18n = "saveRecord";
+        translateStatic();
+      }
+
+      function flattenCategories(type) {
+        const out = [];
+        const groups = state.settings.categories?.[type] || [];
+        groups.forEach(parent => {
+          out.push({ ...parent, parentId: "", type, depth: 0 });
+          (parent.children || []).forEach(child => out.push({ ...child, parentId: parent.id, type, depth: 1 }));
+        });
+        return out;
+      }
+
+      function firstCategorySnapshot(type) {
+        const first = flattenCategories(type)[0];
+        if (!first) return { type, id: "", name: t("defaultCategory"), nameZh: t("defaultCategory"), nameEn: t("defaultCategory"), icon: "📦", parentId: "" };
+        return categorySnapshot(first, type);
+      }
+
+      function categorySnapshot(category, type = state.entryType) {
+        return {
+          type,
+          id: category.id || "",
+          name: categoryName(category),
+          nameZh: category.nameZh || category.name || t("defaultCategory"),
+          nameEn: category.nameEn || category.name || category.nameZh || t("defaultCategory"),
+          icon: category.icon || "📦",
+          parentId: category.parentId || ""
+        };
+      }
+
+      function findCategory(type, id) {
+        return flattenCategories(type).find(category => category.id === id);
+      }
+
+      function recordCategory(record) {
+        const liveCategory = record.categoryId ? findCategory(record.type, record.categoryId) : null;
+        if (liveCategory) return categorySnapshot(liveCategory, record.type);
+        return {
+          name: state.settings.language === "en"
+            ? (record.categoryNameEn || record.categoryName || record.category || t("defaultCategory"))
+            : (record.categoryNameZh || record.categoryName || record.category || t("defaultCategory")),
+          nameZh: record.categoryNameZh || record.categoryName || record.category || t("defaultCategory"),
+          nameEn: record.categoryNameEn || record.categoryName || record.category || t("defaultCategory"),
+          icon: record.categoryIcon || "📦",
+          id: record.categoryId || "",
+          parentId: record.categoryParentId || ""
+        };
+      }
+
+      function recordParentCategory(record) {
+        if (record.categoryParentId) {
+          const parent = findCategory(record.type, record.categoryParentId);
+          if (parent) return categorySnapshot(parent, record.type);
+        }
+        const liveCategory = record.categoryId ? findCategory(record.type, record.categoryId) : null;
+        if (liveCategory && !liveCategory.parentId) return categorySnapshot(liveCategory, record.type);
+        return recordCategory(record);
+      }
+
+      function renderCategoryPicker() {
+        if (!state.selectedCategory) state.selectedCategory = firstCategorySnapshot(state.entryType);
+        const liveCategory = state.selectedCategory.id ? findCategory(state.entryType, state.selectedCategory.id) : null;
+        if (liveCategory) state.selectedCategory = categorySnapshot(liveCategory, state.entryType);
+        el.categoryInput.value = state.selectedCategory.name;
+        el.categoryPickerText.innerHTML = `
+          <span class="category-icon">${escapeHtml(state.selectedCategory.icon)}</span>
+          <span>${escapeHtml(state.selectedCategory.name)}</span>
+        `;
+      }
+
+      function translateStatic() {
+        document.documentElement.lang = state.settings.language === "zh" ? "zh-CN" : "en";
+        document.querySelectorAll("[data-i18n]").forEach(node => {
+          const value = t(node.dataset.i18n);
+          if (Array.isArray(value)) return;
+          node.textContent = value;
+        });
+        document.querySelectorAll("#languageSegment button").forEach(btn => btn.classList.toggle("active", btn.dataset.lang === state.settings.language));
+        el.currencySelect.value = state.settings.currency || "CNY";
+        document.querySelector("#entryForm .primary-btn").textContent = state.editingId ? t("updateRecord") : t("saveRecord");
+        renderFilterOptions();
+        renderCategoryPicker();
+      }
+
+      function renderFilterOptions() {
+        el.typeFilter.innerHTML = `
+          <option value="all">${t("all")}</option>
+          <option value="expense">${t("expense")}</option>
+          <option value="income">${t("income")}</option>
+        `;
+        el.paymentFilter.innerHTML = `
+          <option value="all">${t("all")}</option>
+          <option value="cash">${t("cash")}</option>
+          <option value="bank">${t("bank")}</option>
+        `;
+        el.categoryFilter.innerHTML = categoryFilterOptions();
+        el.typeFilter.value = state.filters.type;
+        el.paymentFilter.value = state.filters.payment;
+        el.categoryFilter.value = state.filters.category;
+        if (el.categoryFilter.value !== state.filters.category) {
+          state.filters.category = "all";
+          el.categoryFilter.value = "all";
+        }
+      }
+
+      function categoryFilterOptions() {
+        const options = new Map();
+        options.set("all", t("all"));
+        ["expense", "income"].forEach(type => {
+          (state.settings.categories[type] || []).forEach(category => {
+            options.set(category.id, `${category.icon} ${categoryName(category)}`);
+          });
+        });
+        state.records.forEach(record => {
+          const key = categoryFilterKey(record);
+          const category = recordParentCategory(record);
+          if (!options.has(key)) options.set(key, `${category.icon} ${category.name}`);
+        });
+        return [...options.entries()]
+          .map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`)
+          .join("");
+      }
+
+      function categoryFilterKey(record) {
+        if (record.categoryParentId) return record.categoryParentId;
+        if (record.categoryId) return record.categoryId;
+        return `legacy:${record.categoryNameZh || record.categoryName || record.category || t("defaultCategory")}`;
+      }
+
+      function renderOverview() {
+        const key = currentMonthKey();
+        const monthRecords = getMonthRecords(key);
+        const total = totals(monthRecords);
+        el.todayLabel.textContent = formatDate(todayISO());
+        el.monthLabel.textContent = monthName(key);
+        el.calendarMonthLabel.textContent = monthName(key);
+        el.monthBalance.textContent = money(total.income - total.expense);
+        el.monthIncome.textContent = money(total.income);
+        el.monthExpense.textContent = money(total.expense);
+        el.monthCash.textContent = money(total.cash);
+        el.monthBank.textContent = money(total.bank);
+        renderRecords(el.recentRecords, sortedRecords(state.records).slice(0, RECENT_RECORD_LIMIT), t("noRecords"));
+        renderCalendar(monthRecords);
+      }
+
+      function renderCalendar(records) {
+        el.calendarWeekdays.innerHTML = t("weekdays").map(day => `<div class="weekday">${day}</div>`).join("");
+        const key = currentMonthKey();
+        const first = new Date(key + "-01T00:00:00");
+        const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+        const offset = first.getDay();
+        const byDay = new Map();
+        records.forEach(record => {
+          if (record.type !== "expense") return;
+          const day = Number(record.date.slice(8, 10));
+          byDay.set(day, (byDay.get(day) || 0) + record.amount);
+        });
+        const cells = [];
+        for (let i = 0; i < offset; i += 1) cells.push('<div class="day-cell" aria-hidden="true"></div>');
+        const today = todayISO();
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const date = `${key}-${String(day).padStart(2, "0")}`;
+          const spent = byDay.get(day) || 0;
+          cells.push(`
+            <button class="day-cell ${spent ? "has-data" : ""} ${date === today ? "today" : ""}" type="button" data-day="${date}">
+              <span>${day}</span>
+              <span class="day-amount">${spent ? compactMoney(spent) : ""}</span>
+            </button>
+          `);
+        }
+        el.calendarGrid.innerHTML = cells.join("");
+      }
+
+      function compactMoney(value) {
+        if (value >= 10000) return `${Math.round(value / 1000) / 10}w`;
+        if (value >= 1000) return `${Math.round(value / 100) / 10}k`;
+        return Math.round(value).toString();
+      }
+
+      function filteredRecords() {
+        return state.records.filter(record => {
+          if (state.filters.type !== "all" && record.type !== state.filters.type) return false;
+          if (state.filters.payment !== "all" && record.paymentMethod !== state.filters.payment) return false;
+          if (state.filters.category !== "all" && categoryFilterKey(record) !== state.filters.category) return false;
+          if (state.filters.from && record.date < state.filters.from) return false;
+          if (state.filters.to && record.date > state.filters.to) return false;
+          return true;
+        });
+      }
+
+      function filteredRecordsForCategory(categoryKey) {
+        return state.records.filter(record => {
+          if (state.filters.type !== "all" && record.type !== state.filters.type) return false;
+          if (state.filters.payment !== "all" && record.paymentMethod !== state.filters.payment) return false;
+          if (categoryFilterKey(record) !== categoryKey) return false;
+          if (state.filters.from && record.date < state.filters.from) return false;
+          if (state.filters.to && record.date > state.filters.to) return false;
+          return true;
+        });
+      }
+
+      function renderDetails() {
+        const records = sortedRecords(filteredRecords());
+        el.recordCount.textContent = `${records.length} ${t("recordsCount")}`;
+        renderDetailCategorySummary(records);
+      }
+
+      function renderDetailCategorySummary(records) {
+        if (!records.length) {
+          el.detailCategorySummary.innerHTML = "";
+          return;
+        }
+        const groups = new Map();
+        records.forEach(record => {
+          const key = categoryFilterKey(record);
+          const category = recordParentCategory(record);
+          const current = groups.get(key) || { key, category, count: 0, income: 0, expense: 0 };
+          current.count += 1;
+          if (record.type === "income") current.income += record.amount;
+          if (record.type === "expense") current.expense += record.amount;
+          groups.set(key, current);
+        });
+        const rows = [...groups.values()]
+          .sort((a, b) => (b.income + b.expense) - (a.income + a.expense))
+          .slice(0, 6);
+        el.detailCategorySummary.innerHTML = rows.map(group => {
+          const balance = group.income - group.expense;
+          const amountClass = balance >= 0 ? "income" : "expense";
+          return `
+            <button class="category-summary-btn ${state.filters.category === group.key ? "active" : ""}" type="button" data-summary-category="${escapeHtml(group.key)}">
+              <span class="category-summary-top">
+                <span class="category-icon">${escapeHtml(group.category.icon)}</span>
+                <span>${escapeHtml(group.category.name)}</span>
+              </span>
+              <span class="category-summary-meta">
+                <span>${group.count} ${t("recordsCount")}</span>
+                <strong class="${amountClass}">${money(balance)}</strong>
+              </span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function showCategoryDetail(categoryKey) {
+        const records = sortedRecords(filteredRecordsForCategory(categoryKey));
+        if (!records.length) {
+          toast(t("noMatch"));
+          return;
+        }
+        const parent = recordParentCategory(records[0]);
+        const summary = records.reduce((acc, record) => {
+          if (record.type === "income") acc.income += record.amount;
+          if (record.type === "expense") acc.expense += record.amount;
+          return acc;
+        }, { income: 0, expense: 0 });
+        const balance = summary.income - summary.expense;
+        const amountClass = balance >= 0 ? "income" : "expense";
+        openSheet(`${parent.icon} ${parent.name}`, `
+          <div class="stack">
+            <section class="card">
+              <p class="label">${t("categoryDetail")}</p>
+              <h1 class="${amountClass}">${money(balance)}</h1>
+              <p class="muted mt">${records.length} ${t("recordsCount")}</p>
+            </section>
+            <section class="card">
+              <h2>${t("subcategorySummary")}</h2>
+              <div class="bar-list mt">${subcategorySummaryHtml(records)}</div>
+            </section>
+            <section class="stack">
+              <div class="section-head">
+                <h2>${t("allRecords")}</h2>
+                <span class="muted">${records.length} ${t("recordsCount")}</span>
+              </div>
+              <div class="records">${recordRowsHtml(records)}</div>
+            </section>
+          </div>
+        `);
+      }
+
+      function subcategorySummaryHtml(records) {
+        const groups = new Map();
+        records.forEach(record => {
+          const category = recordCategory(record);
+          const key = category.id || `${category.icon}-${category.name}`;
+          const current = groups.get(key) || { category, count: 0, income: 0, expense: 0 };
+          current.count += 1;
+          if (record.type === "income") current.income += record.amount;
+          if (record.type === "expense") current.expense += record.amount;
+          groups.set(key, current);
+        });
+        const rows = [...groups.values()].sort((a, b) => (b.income + b.expense) - (a.income + a.expense));
+        if (!rows.length) return `<div class="empty">${t("noRecords")}</div>`;
+        return rows.map(group => {
+          const balance = group.income - group.expense;
+          const amountClass = balance >= 0 ? "income" : "expense";
+          return `
+            <div class="bar-row">
+              <div class="bar-label">
+                <span><span class="category-icon">${escapeHtml(group.category.icon)}</span> ${escapeHtml(group.category.name)}</span>
+                <strong class="${amountClass}">${money(balance)} · ${group.count} ${t("recordsCount")}</strong>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderStats() {
+        const key = currentMonthKey();
+        const records = getMonthRecords(key);
+        const total = totals(records);
+        const expenseTotal = total.expense || 0;
+        const cashPercent = expenseTotal ? Math.round((total.cash / expenseTotal) * 100) : 0;
+        const bankPercent = expenseTotal ? 100 - cashPercent : 0;
+        el.statsMonthLabel.textContent = monthName(key);
+        el.statsIncome.textContent = money(total.income);
+        el.statsExpense.textContent = money(total.expense);
+        el.statsCash.textContent = money(total.cash);
+        el.statsBank.textContent = money(total.bank);
+        el.cashShare.textContent = `${cashPercent}%`;
+        el.bankShare.textContent = `${bankPercent}%`;
+        el.paymentDonut.style.background = `conic-gradient(var(--gold) 0deg ${cashPercent * 3.6}deg, var(--blue) ${cashPercent * 3.6}deg 360deg)`;
+        renderCategoryBars(el.categoryBars, records, "expense");
+        renderCategoryBars(el.incomeCategoryBars, records, "income");
+      }
+
+      function renderCategoryBars(container, records, type) {
+        const typedRecords = records.filter(record => record.type === type);
+        const grouped = new Map();
+        typedRecords.forEach(record => {
+          const category = recordCategory(record);
+          const key = category.name;
+          const current = grouped.get(key) || { icon: category.icon, name: category.name, amount: 0 };
+          current.amount += record.amount;
+          grouped.set(key, current);
+        });
+        const rows = [...grouped.values()].sort((a, b) => b.amount - a.amount).slice(0, 8);
+        const max = rows[0]?.amount || 0;
+        if (!rows.length) {
+          container.innerHTML = `<div class="empty">${t("noRecords")}</div>`;
+          return;
+        }
+        container.innerHTML = rows.map(category => `
+          <div class="bar-row">
+            <div class="bar-label">
+              <span><span class="category-icon">${escapeHtml(category.icon)}</span> ${escapeHtml(category.name)}</span>
+              <strong>${money(category.amount)}</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: ${Math.max(8, (category.amount / max) * 100)}%"></div></div>
+          </div>
+        `).join("");
+      }
+
+      function renderRecords(container, records, emptyText) {
+        if (!records.length) {
+          container.innerHTML = `<div class="empty">${emptyText}</div>`;
+          return;
+        }
+        container.innerHTML = recordRowsHtml(records);
+      }
+
+      function recordRowsHtml(records) {
+        return records.map(record => {
+          const sign = record.type === "income" ? "+" : "-";
+          const method = record.paymentMethod === "cash" ? t("cash") : record.paymentMethod === "bank" ? t("bank") : t("none");
+          const meta = record.type === "expense" ? `${formatDate(record.date)} · ${method}` : formatDate(record.date);
+          const category = recordCategory(record);
+          return `
+            <button class="record-row" type="button" data-record="${record.id}">
+              <div>
+                <div class="record-title"><span class="category-icon">${escapeHtml(category.icon)}</span> ${escapeHtml(category.name)}</div>
+                <div class="record-meta">${escapeHtml(meta)}${record.note ? " · " + escapeHtml(record.note) : ""}</div>
+              </div>
+              <div class="record-amount ${record.type}">${sign}${money(record.amount)}</div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function render() {
+        translateStatic();
+        renderOverview();
+        renderDetails();
+        renderStats();
+      }
+
+      function showRecordSheet(record) {
+        const method = record.paymentMethod === "cash" ? t("cash") : record.paymentMethod === "bank" ? t("bank") : t("none");
+        const category = recordCategory(record);
+        document.getElementById("sheetTitle").textContent = t("recordDetail");
+        el.sheetBody.innerHTML = `
+          <div class="stack">
+            <section class="card">
+              <p class="label">${t("amount")}</p>
+              <h1 class="${record.type}">${record.type === "income" ? "+" : "-"}${money(record.amount)}</h1>
+            </section>
+            <section class="card stack">
+              <p><strong>${t("recordType")}:</strong> ${record.type === "income" ? t("income") : t("expense")}</p>
+              <p><strong>${t("category")}:</strong> ${escapeHtml(category.icon)} ${escapeHtml(category.name)}</p>
+              <p><strong>${t("date")}:</strong> ${formatDate(record.date)}</p>
+              <p><strong>${t("paymentMethod")}:</strong> ${method}</p>
+              <p><strong>${t("note")}:</strong> ${escapeHtml(record.note || "-")}</p>
+            </section>
+            <button class="primary-btn" type="button" data-edit="${record.id}">${t("edit")}</button>
+            <button class="danger-btn" type="button" data-delete="${record.id}">${t("delete")}</button>
+          </div>
+        `;
+        el.recordSheet.classList.add("open");
+        el.recordSheet.setAttribute("aria-hidden", "false");
+      }
+
+      function openSheet(title, html) {
+        document.getElementById("sheetTitle").textContent = title;
+        el.sheetBody.innerHTML = html;
+        el.recordSheet.classList.add("open");
+        el.recordSheet.setAttribute("aria-hidden", "false");
+      }
+
+      function categoryTreeHtml(type, mode = "pick") {
+        const groups = state.settings.categories[type] || [];
+        if (!groups.length) return `<div class="empty">${t("noRecords")}</div>`;
+        return `<div class="category-tree">${groups.map(parent => `
+          <div class="category-group">
+            <div class="category-group-head">
+              ${mode === "pick"
+                ? `<button class="category-option" type="button" data-select-category="${parent.id}" data-category-type="${type}">
+                    <span class="category-display"><span class="category-icon">${escapeHtml(parent.icon)}</span><span>${escapeHtml(categoryName(parent))}</span></span>
+                    <span aria-hidden="true">›</span>
+                  </button>`
+                : `<div class="category-display"><span class="category-icon">${escapeHtml(parent.icon)}</span><span>${escapeHtml(categoryName(parent))}</span></div>
+                  <div class="category-actions">
+                    <button class="icon-btn" type="button" data-add-child="${parent.id}" data-category-type="${type}" aria-label="${t("addChildCategory")}">＋</button>
+                    <button class="icon-btn" type="button" data-edit-category="${parent.id}" data-category-type="${type}" aria-label="${t("editCategory")}">✎</button>
+                    <button class="icon-btn" type="button" data-delete-category="${parent.id}" data-category-type="${type}" aria-label="${t("delete")}">×</button>
+                  </div>`}
+            </div>
+            <div class="category-children">
+              ${(parent.children || []).map(child => mode === "pick"
+                ? `<button class="category-option" type="button" data-select-category="${child.id}" data-category-type="${type}">
+                    <span class="category-display"><span class="category-icon">${escapeHtml(child.icon)}</span><span>${escapeHtml(categoryName(child))}</span></span>
+                    <span aria-hidden="true">›</span>
+                  </button>`
+                : `<div class="category-option">
+                    <span class="category-display"><span class="category-icon">${escapeHtml(child.icon)}</span><span>${escapeHtml(categoryName(child))}</span></span>
+                    <span class="category-actions">
+                      <button class="icon-btn" type="button" data-edit-category="${child.id}" data-category-type="${type}" aria-label="${t("editCategory")}">✎</button>
+                      <button class="icon-btn" type="button" data-delete-category="${child.id}" data-category-type="${type}" aria-label="${t("delete")}">×</button>
+                    </span>
+                  </div>`).join("")}
+            </div>
+          </div>
+        `).join("")}</div>`;
+      }
+
+      function showCategoryPicker() {
+        openSheet(t("chooseCategory"), `
+          <div class="stack">
+            ${categoryTreeHtml(state.entryType, "pick")}
+            <button class="ghost-btn" type="button" data-custom-category="${state.entryType}" data-after-select="1">${t("customCategory")}</button>
+          </div>
+        `);
+      }
+
+      function showCategoryManager(type = state.categoryManageType) {
+        state.categoryManageType = type;
+        openSheet(t("categoryManagement"), `
+          <div class="stack">
+            <div class="segmented">
+              <button type="button" data-manage-type="expense" class="${type === "expense" ? "active" : ""}">${t("expense")}</button>
+              <button type="button" data-manage-type="income" class="${type === "income" ? "active" : ""}">${t("income")}</button>
+            </div>
+            ${categoryTreeHtml(type, "manage")}
+            <button class="primary-btn" type="button" data-add-category="${type}">${t("addCategory")}</button>
+          </div>
+        `);
+      }
+
+      function findCategoryWithParent(type, id) {
+        const groups = state.settings.categories[type] || [];
+        for (const parent of groups) {
+          if (parent.id === id) return { category: parent, parent: null };
+          const child = (parent.children || []).find(item => item.id === id);
+          if (child) return { category: child, parent };
+        }
+        return { category: null, parent: null };
+      }
+
+      function showCategoryForm(type, id = "", parentId = "", afterSelect = false) {
+        const found = id ? findCategoryWithParent(type, id) : { category: null, parent: parentId ? findCategoryWithParent(type, parentId).category : null };
+        const category = found.category || { id: "", nameZh: "", nameEn: "", icon: "📦" };
+        const parent = found.parent || (parentId ? findCategoryWithParent(type, parentId).category : null);
+        openSheet(id ? t("editCategory") : t("addCategory"), `
+          <form class="form" id="categoryForm" data-category-type="${type}" data-category-id="${escapeHtml(id)}" data-parent-id="${escapeHtml(parent?.id || parentId || "")}" data-after-select="${afterSelect ? "1" : ""}">
+            ${parent ? `<div class="field"><span class="label">${t("parentCategory")}</span><div class="category-option"><span class="category-display"><span class="category-icon">${escapeHtml(parent.icon)}</span><span>${escapeHtml(categoryName(parent))}</span></span></div></div>` : ""}
+            <div class="field">
+              <label class="label" for="categoryIconEdit">${t("categoryIcon")}</label>
+              <input class="input" id="categoryIconEdit" value="${escapeHtml(category.icon)}" maxlength="4" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="label" for="categoryNameZhEdit">${t("categoryNameZh")}</label>
+              <input class="input" id="categoryNameZhEdit" value="${escapeHtml(category.nameZh || category.name || "")}" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label class="label" for="categoryNameEnEdit">${t("categoryNameEn")}</label>
+              <input class="input" id="categoryNameEnEdit" value="${escapeHtml(category.nameEn || category.name || "")}" autocomplete="off" required>
+            </div>
+            <button class="primary-btn" type="submit">${t("saveCategory")}</button>
+          </form>
+        `);
+      }
+
+      function saveCategoryFromForm(form) {
+        const type = form.dataset.categoryType;
+        const id = form.dataset.categoryId;
+        const parentId = form.dataset.parentId;
+        const afterSelect = form.dataset.afterSelect === "1";
+        const nameZh = document.getElementById("categoryNameZhEdit").value.trim();
+        const nameEn = document.getElementById("categoryNameEnEdit").value.trim();
+        const icon = document.getElementById("categoryIconEdit").value.trim() || "📦";
+        if (!nameZh || !nameEn) {
+          toast(t("invalidCategory"));
+          return;
+        }
+        const tree = state.settings.categories[type];
+        let savedCategory = null;
+        if (id) {
+          const found = findCategoryWithParent(type, id);
+          if (found.category) {
+            found.category.name = nameZh;
+            found.category.nameZh = nameZh;
+            found.category.nameEn = nameEn;
+            found.category.icon = icon;
+            savedCategory = categorySnapshot({ ...found.category, parentId: found.parent?.id || "" }, type);
+          }
+        } else if (parentId) {
+          const parent = findCategoryWithParent(type, parentId).category;
+          if (parent) {
+            const child = { id: makeId(`${type}-child`), name: nameZh, nameZh, nameEn, icon, children: [] };
+            parent.children.push(child);
+            savedCategory = categorySnapshot({ ...child, parentId }, type);
+          }
+        } else {
+          const parent = { id: makeId(type), name: nameZh, nameZh, nameEn, icon, children: [] };
+          tree.push(parent);
+          savedCategory = categorySnapshot(parent, type);
+        }
+        saveSettings();
+        if (afterSelect && savedCategory) {
+          state.selectedCategory = savedCategory;
+          toast(t("categorySaved"));
+          closeSheet();
+          render();
+          return;
+        }
+        state.selectedCategory = firstCategorySnapshot(state.entryType);
+        toast(t("categorySaved"));
+        showCategoryManager(type);
+        render();
+      }
+
+      function deleteCategory(type, id) {
+        if (!confirm(t("confirmDeleteCategory"))) return;
+        const tree = state.settings.categories[type];
+        const parentIndex = tree.findIndex(item => item.id === id);
+        if (parentIndex >= 0) {
+          tree.splice(parentIndex, 1);
+        } else {
+          tree.forEach(parent => {
+            parent.children = (parent.children || []).filter(child => child.id !== id);
+          });
+        }
+        saveSettings();
+        state.selectedCategory = firstCategorySnapshot(state.entryType);
+        toast(t("categoryDeleted"));
+        showCategoryManager(type);
+        render();
+      }
+
+      function closeSheet() {
+        el.recordSheet.classList.remove("open");
+        el.recordSheet.setAttribute("aria-hidden", "true");
+      }
+
+      function editRecord(id) {
+        const record = state.records.find(item => item.id === id);
+        if (!record) return;
+        state.editingId = id;
+        setTab("entry");
+        setEntryType(record.type);
+        setPayment(record.paymentMethod === "bank" ? "bank" : "cash");
+        el.amountInput.value = record.amount;
+        state.selectedCategory = {
+          type: record.type,
+          id: record.categoryId || "",
+          name: recordCategory(record).name,
+          nameZh: record.categoryNameZh || record.categoryName || record.category || t("defaultCategory"),
+          nameEn: record.categoryNameEn || record.categoryName || record.category || t("defaultCategory"),
+          icon: record.categoryIcon || "📦",
+          parentId: record.categoryParentId || ""
+        };
+        renderCategoryPicker();
+        el.dateInput.value = record.date;
+        el.noteInput.value = record.note;
+        document.querySelector("#entryForm .primary-btn").textContent = t("updateRecord");
+        closeSheet();
+      }
+
+      function deleteRecord(id) {
+        if (!confirm(t("confirmDelete"))) return;
+        state.records = state.records.filter(record => record.id !== id);
+        saveRecords();
+        closeSheet();
+        toast(t("deleted"));
+        render();
+      }
+
+      function exportJson() {
+        downloadFile("income-expense-backup.json", "application/json", JSON.stringify({
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          records: state.records
+        }, null, 2));
+        toast(t("exported"));
+      }
+
+      function exportCsv() {
+        const headers = ["id", "type", "amount", "category", "categoryNameZh", "categoryNameEn", "categoryIcon", "categoryId", "categoryParentId", "date", "note", "paymentMethod", "createdAt", "updatedAt"];
+        const rows = state.records.map(record => headers.map(key => csvCell(record[key])).join(","));
+        downloadFile("income-expense-records.csv", "text/csv;charset=utf-8", [headers.join(","), ...rows].join("\n"));
+        toast(t("exported"));
+      }
+
+      function downloadFile(filename, type, content) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function csvCell(value) {
+        return `"${String(value ?? "").replace(/"/g, '""')}"`;
+      }
+
+      function importJson(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || "{}"));
+            const incomingRecords = Array.isArray(data.records) ? data.records : Array.isArray(data) ? data : null;
+            if (!incomingRecords) throw new Error("records missing");
+            if (!confirm(t("confirmImport"))) return;
+            state.records = incomingRecords.map(record => normalizeRecord(record)).filter(record => Number.isFinite(record.amount) && record.amount > 0);
+            if (data.settings) {
+              state.settings = normalizeSettings(data.settings);
+              saveSettings();
+            }
+            saveRecords();
+            toast(t("imported"));
+            render();
+          } catch {
+            toast(t("invalidImport"));
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function toast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.toast.classList.remove("show"), 1900);
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".tab-btn, [data-go]").forEach(btn => {
+          btn.addEventListener("click", () => setTab(btn.dataset.tab || btn.dataset.go));
+        });
+
+        document.getElementById("quickExpenseBtn").addEventListener("click", () => {
+          resetForm("expense");
+          setTab("entry");
+        });
+        document.getElementById("quickIncomeBtn").addEventListener("click", () => {
+          resetForm("income");
+          setTab("entry");
+        });
+
+        document.querySelectorAll("#typeSegment button").forEach(btn => {
+          btn.addEventListener("click", () => setEntryType(btn.dataset.type));
+        });
+        document.querySelectorAll("#paymentSegment button").forEach(btn => {
+          btn.addEventListener("click", () => setPayment(btn.dataset.method));
+        });
+        el.categoryPickerBtn.addEventListener("click", showCategoryPicker);
+
+        el.entryForm.addEventListener("submit", event => {
+          event.preventDefault();
+          const amount = Number(el.amountInput.value);
+          if (!Number.isFinite(amount) || amount <= 0) {
+            toast(t("invalidAmount"));
+            return;
+          }
+          const existing = state.records.find(record => record.id === state.editingId);
+          if (!state.selectedCategory || state.selectedCategory.type !== state.entryType) {
+            state.selectedCategory = firstCategorySnapshot(state.entryType);
+          }
+          const record = normalizeRecord({
+            id: state.editingId || undefined,
+            type: state.entryType,
+            amount,
+            category: state.selectedCategory.name,
+            categoryId: state.selectedCategory.id,
+            categoryName: state.selectedCategory.name,
+            categoryNameZh: state.selectedCategory.nameZh,
+            categoryNameEn: state.selectedCategory.nameEn,
+            categoryIcon: state.selectedCategory.icon,
+            categoryParentId: state.selectedCategory.parentId,
+            date: el.dateInput.value,
+            note: el.noteInput.value,
+            paymentMethod: state.entryType === "expense" ? state.paymentMethod : "none",
+            createdAt: existing?.createdAt
+          });
+          if (state.editingId) {
+            state.records = state.records.map(item => item.id === state.editingId ? record : item);
+            toast(t("updated"));
+          } else {
+            state.records.push(record);
+            toast(t("saved"));
+          }
+          saveRecords();
+          resetForm(state.entryType);
+          render();
+          setTab("overview");
+        });
+
+        document.getElementById("resetFormBtn").addEventListener("click", () => resetForm());
+        ["typeFilter", "paymentFilter", "categoryFilter", "fromFilter", "toFilter"].forEach(id => {
+          document.getElementById(id).addEventListener("change", () => {
+            state.filters = {
+              type: el.typeFilter.value,
+              payment: el.paymentFilter.value,
+              category: el.categoryFilter.value,
+              from: el.fromFilter.value,
+              to: el.toFilter.value
+            };
+            renderDetails();
+          });
+        });
+        document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+          state.filters = { type: "all", payment: "all", category: "all", from: "", to: "" };
+          el.fromFilter.value = "";
+          el.toFilter.value = "";
+          render();
+        });
+
+        document.body.addEventListener("click", event => {
+          const recordBtn = event.target.closest("[data-record]");
+          if (recordBtn) {
+            const record = state.records.find(item => item.id === recordBtn.dataset.record);
+            if (record) showRecordSheet(record);
+          }
+          const dayBtn = event.target.closest("[data-day]");
+          if (dayBtn) {
+            state.filters = { type: "all", payment: "all", category: "all", from: dayBtn.dataset.day, to: dayBtn.dataset.day };
+            el.fromFilter.value = dayBtn.dataset.day;
+            el.toFilter.value = dayBtn.dataset.day;
+            setTab("details");
+          }
+          const summaryCategoryBtn = event.target.closest("[data-summary-category]");
+          if (summaryCategoryBtn) {
+            showCategoryDetail(summaryCategoryBtn.dataset.summaryCategory);
+          }
+          const editBtn = event.target.closest("[data-edit]");
+          if (editBtn) editRecord(editBtn.dataset.edit);
+          const deleteBtn = event.target.closest("[data-delete]");
+          if (deleteBtn) deleteRecord(deleteBtn.dataset.delete);
+          const selectCategoryBtn = event.target.closest("[data-select-category]");
+          if (selectCategoryBtn) {
+            const type = selectCategoryBtn.dataset.categoryType;
+            const category = findCategory(type, selectCategoryBtn.dataset.selectCategory);
+            if (category) {
+              state.selectedCategory = categorySnapshot(category, type);
+              renderCategoryPicker();
+              closeSheet();
+            }
+          }
+          const customCategoryBtn = event.target.closest("[data-custom-category]");
+          if (customCategoryBtn) showCategoryForm(customCategoryBtn.dataset.customCategory, "", "", customCategoryBtn.dataset.afterSelect === "1");
+          const manageTypeBtn = event.target.closest("[data-manage-type]");
+          if (manageTypeBtn) showCategoryManager(manageTypeBtn.dataset.manageType);
+          const addCategoryBtn = event.target.closest("[data-add-category]");
+          if (addCategoryBtn) showCategoryForm(addCategoryBtn.dataset.addCategory);
+          const addChildBtn = event.target.closest("[data-add-child]");
+          if (addChildBtn) showCategoryForm(addChildBtn.dataset.categoryType, "", addChildBtn.dataset.addChild);
+          const editCategoryBtn = event.target.closest("[data-edit-category]");
+          if (editCategoryBtn) showCategoryForm(editCategoryBtn.dataset.categoryType, editCategoryBtn.dataset.editCategory);
+          const deleteCategoryBtn = event.target.closest("[data-delete-category]");
+          if (deleteCategoryBtn) deleteCategory(deleteCategoryBtn.dataset.categoryType, deleteCategoryBtn.dataset.deleteCategory);
+        });
+
+        document.body.addEventListener("submit", event => {
+          const form = event.target.closest("#categoryForm");
+          if (!form) return;
+          event.preventDefault();
+          saveCategoryFromForm(form);
+        });
+
+        document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+        el.recordSheet.addEventListener("click", event => {
+          if (event.target === el.recordSheet) closeSheet();
+        });
+
+        document.querySelectorAll("#languageSegment button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.settings.language = btn.dataset.lang;
+            saveSettings();
+            toast(state.settings.language === "zh" ? "已切换中文" : "Switched to English");
+            render();
+          });
+        });
+
+        el.currencySelect.addEventListener("change", () => {
+          state.settings.currency = el.currencySelect.value;
+          saveSettings();
+          toast(state.settings.language === "zh" ? "货币已更新" : "Currency updated");
+          render();
+        });
+        el.manageCategoriesBtn.addEventListener("click", () => showCategoryManager(state.categoryManageType));
+
+        document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+        document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+        document.getElementById("importJsonInput").addEventListener("change", event => {
+          const file = event.target.files?.[0];
+          if (file) importJson(file);
+          event.target.value = "";
+        });
+        document.getElementById("clearDataBtn").addEventListener("click", () => {
+          if (!confirm(t("confirmClear"))) return;
+          state.records = [];
+          saveRecords();
+          toast(t("cleared"));
+          render();
+        });
+      }
+
+      function registerServiceWorker() {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("service-worker.js").catch(() => {});
+        }
+      }
+
+      load();
+      bindEvents();
+      render();
+      registerServiceWorker();
+    })();
+  </script>
+</body>
+</html>

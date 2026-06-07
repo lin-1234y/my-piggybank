@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Income and expense app icon">
+  <rect width="512" height="512" rx="96" fill="#17201c"/>
+  <path d="M124 158c0-31 25-56 56-56h152c31 0 56 25 56 56v196c0 31-25 56-56 56H180c-31 0-56-25-56-56V158Z" fill="#fffdf8"/>
+  <path d="M167 166h178v40H167z" fill="#e8dfcf"/>
+  <path d="M176 254h66v48h-66z" fill="#0d8f63"/>
+  <path d="M270 254h66v48h-66z" fill="#d74b43"/>
+  <path d="M176 330h160" stroke="#17201c" stroke-width="28" stroke-linecap="round"/>
+  <path d="M188 126h124" stroke="#b78110" stroke-width="24" stroke-linecap="round"/>
+</svg>
